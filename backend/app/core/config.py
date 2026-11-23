@@ -38,12 +38,20 @@ class Settings(BaseSettings):
     # This prevents each signup from provisioning another dedicated 400 RU/s.
     tenant_data_database: str = "tenant_data_shared"
 
+    db_name_smoke: str = "ten_smoke001_shared"
+    db_name_demo: str = "ten_demo_001_shared"
     db_name_uuid: str = "93e3ce50-a29e-462b-8956-85674a34d167_shared"
 
     def get_db_name(self, tenant_id: str) -> str:
         """Map logical tenant IDs to their physical Cosmos database."""
-        if tenant_id == "93e3ce50-a29e-462b-8956-85674a34d167":
-            return self.db_name_uuid
+        configured_database = {
+            "ten_smoke": "ten_smoke",
+            "ten_smoke001": self.db_name_smoke,
+            "ten_demo_001": self.db_name_demo,
+            "93e3ce50-a29e-462b-8956-85674a34d167": self.db_name_uuid,
+        }.get(tenant_id)
+        if configured_database:
+            return configured_database
         if tenant_id.startswith("ten_"):
             return self.tenant_data_database
         return tenant_id

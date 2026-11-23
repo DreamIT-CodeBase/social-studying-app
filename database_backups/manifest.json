@@ -1,0 +1,112 @@
+{
+  "created_at": "2026-11-23T15:21:42.828673",
+  "backup_directory": "c:/Users/tarun/Downloads/Social-studying-app/database_backups\\full_backup_20261123_152142",
+  "databases": {
+    "ten_smoke": {
+      "collections": {
+        "documents": 1
+      },
+      "total_documents": 1
+    },
+    "ten_smoke001_shared": {
+      "collections": {
+        "chunks": 40,
+        "documents": 4,
+        "flashcard_ratings": 2,
+        "flashcards": 2,
+        "interactions": 2,
+        "knowledge_states": 1,
+        "moderation_log": 3,
+        "question_queue": 4,
+        "users": 1,
+        "workspaces": 1
+      },
+      "total_documents": 60
+    },
+    "ten_demo_001_shared": {
+      "collections": {
+        "chunks": 41,
+        "documents": 5,
+        "email_otps": 4,
+        "flashcard_ratings": 4,
+        "flashcards": 13,
+        "gamification": 1,
+        "interactions": 15,
+        "knowledge_states": 1,
+        "moderation_log": 4,
+        "notification_tokens": 1,
+        "question_queue": 38,
+        "rag_evaluations": 15,
+        "users": 4,
+        "workspaces": 3
+      },
+      "total_documents": 149
+    },
+    "platform": {
+      "collections": {
+        "account_tenant_links": 2,
+        "tenants": 4
+      },
+      "total_documents": 6
+    },
+    "tenant_data_shared": {
+      "collections": {
+        "adaptive_sessions": 0,
+        "app_restrictions": 0,
+        "app_usage_logs": 0,
+        "chunks": 0,
+        "db_stats": 0,
+        "device_usage_logs": 0,
+        "documents": 0,
+        "flashcard_ratings": 0,
+        "flashcards": 0,
+        "gamification": 0,
+        "interactions": 0,
+        "knowledge_states": 0,
+        "moderation_log": 0,
+        "notification_dispatches": 0,
+        "notification_tokens": 0,
+        "parental_controls": 0,
+        "permission_status": 0,
+        "question_queue": 101,
+        "rag_evaluations": 14,
+        "screen_time_logs": 0,
+        "screen_time_settings": 0,
+        "screen_time_wallets": 0,
+        "users": 0,
+        "workspaces": 0,
+        "xp_events": 0
+      },
+      "total_documents": 115
+    },
+    "93e3ce50-a29e-462b-8956-85674a34d167_shared": {
+      "collections": {
+        "adaptive_sessions": 882,
+        "chunks": 1342,
+        "db_stats": 11888,
+        "documents": 75,
+        "flashcard_ratings": 821,
+        "flashcards": 1151,
+        "gamification": 49,
+        "interactions": 3031,
+        "knowledge_states": 24,
+        "moderation_log": 65,
+        "notification_dispatches": 3391,
+        "notification_tokens": 61,
+        "permission_status": 28,
+        "question_queue": 9154,
+        "rag_evaluations": 4638,
+        "screen_time_settings": 8,
+        "screen_time_wallets": 37,
+        "users": 40,
+        "workspace_activity_logs": 5,
+        "workspace_invitations": 2,
+        "workspace_members": 2,
+        "workspace_messages": 3,
+        "workspaces": 38,
+        "xp_events": 288
+      },
+      "total_documents": 37023
+    }
+  }
+}
