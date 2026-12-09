@@ -56,6 +56,7 @@ router = APIRouter(prefix="/workspaces/{workspace_id}/documents", tags=["documen
 _ALLOWED_MIME_TO_TYPE: dict[str, DocumentType] = {
     "application/pdf": DocumentType.pdf,
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document": DocumentType.docx,
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation": DocumentType.pptx,
     "image/jpeg": DocumentType.image,
     "image/png": DocumentType.image,
     "image/webp": DocumentType.image,
@@ -828,7 +829,7 @@ def _validate_upload_metadata(
     if doc_type is None:
         raise ValidationError(
             f"Unsupported file type '{content_type}'. "
-            "Accepted: PDF, DOCX, JPEG, PNG, WEBP, plain text."
+            "Accepted: PDF, DOCX, PPTX, JPEG, PNG, WEBP, plain text."
         )
     if file_size_bytes <= 0:
         raise ValidationError("Uploaded file is empty.")

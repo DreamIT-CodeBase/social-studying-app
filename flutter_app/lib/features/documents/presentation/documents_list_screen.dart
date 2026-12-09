@@ -204,7 +204,7 @@ class DocumentsListScreen extends ConsumerWidget {
       EmptyUploadException() => 'That file is empty.',
       UploadTooLargeException() => error.message,
       UnsupportedFileTypeException() => 'That file type isn\'t supported. '
-          'Try a PDF, DOCX, image, or plain text file.',
+          'Try a PDF, DOCX, PPTX, image, or plain text file.',
       _ => error.toString().toLowerCase().contains('already present')
           ? 'This document is already present.'
           : 'Upload failed: $error',
@@ -545,6 +545,7 @@ class _DocTypeIcon extends StatelessWidget {
     final icon = switch (type) {
       DocumentType.pdf => Icons.picture_as_pdf_rounded,
       DocumentType.docx => Icons.description_rounded,
+      DocumentType.pptx => Icons.slideshow_rounded,
       DocumentType.image => Icons.image_rounded,
       DocumentType.text => Icons.notes_rounded,
     };

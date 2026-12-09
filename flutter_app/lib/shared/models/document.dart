@@ -67,6 +67,8 @@ enum DocumentType {
   pdf,
   @JsonValue('docx')
   docx,
+  @JsonValue('pptx')
+  pptx,
   @JsonValue('image')
   image,
   @JsonValue('text')

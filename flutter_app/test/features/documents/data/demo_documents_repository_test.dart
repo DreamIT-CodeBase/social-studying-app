@@ -68,6 +68,25 @@ void main() {
       );
       expect(doc.docType, DocumentType.text);
     });
+
+    test('accepts pptx presentations by MIME and extension', () async {
+      final byMime = await repo.upload(
+        workspaceId: 'wsp_x',
+        filename: 'slides.pptx',
+        bytes: Uint8List.fromList([0x50, 0x4B, 0x03, 0x04]),
+        contentType:
+            'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      );
+      expect(byMime.docType, DocumentType.pptx);
+
+      final byExt = await repo.upload(
+        workspaceId: 'wsp_x',
+        filename: 'deck.pptx',
+        bytes: Uint8List.fromList([0x50, 0x4B, 0x03, 0x04]),
+        contentType: '',
+      );
+      expect(byExt.docType, DocumentType.pptx);
+    });
   });
 
   group('state machine', () {

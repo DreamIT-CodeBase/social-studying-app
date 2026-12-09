@@ -37,6 +37,7 @@ class DocumentStatus(StrEnum):
 class DocumentType(StrEnum):
     pdf = "pdf"
     docx = "docx"
+    pptx = "pptx"
     image = "image"
     text = "text"
 

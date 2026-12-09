@@ -579,3 +579,29 @@ def test_delete_document_as_workspace_admin_non_member_is_forbidden(client):
         response = client.delete("/api/v1/workspaces/wsp_test001/documents/doc_test001")
 
     assert response.status_code == 403
+
+
+def test_validate_upload_metadata_accepts_pptx():
+    from app.api.documents import _validate_upload_metadata
+
+    mime, doc_type = _validate_upload_metadata(
+        filename="lecture_slides.pptx",
+        content_type="application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        file_size_bytes=1024,
+        maximum_size_bytes=10 * 1024 * 1024,
+    )
+    assert mime == "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+    assert doc_type == DocumentType.pptx
+
+    # Also verify filename extension fallback when client sends application/octet-stream
+    mime_fallback, doc_type_fallback = _validate_upload_metadata(
+        filename="lecture_slides.pptx",
+        content_type="application/octet-stream",
+        file_size_bytes=1024,
+        maximum_size_bytes=10 * 1024 * 1024,
+    )
+    assert (
+        mime_fallback
+        == "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+    )
+    assert doc_type_fallback == DocumentType.pptx

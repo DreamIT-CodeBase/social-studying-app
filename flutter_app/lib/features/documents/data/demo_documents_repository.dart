@@ -365,6 +365,8 @@ class DemoDocumentsRepository implements DocumentsRepository {
         return DocumentType.pdf;
       case 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
         return DocumentType.docx;
+      case 'application/vnd.openxmlformats-officedocument.presentationml.presentation':
+        return DocumentType.pptx;
       case 'image/jpeg':
       case 'image/png':
       case 'image/webp':
@@ -378,6 +380,7 @@ class DemoDocumentsRepository implements DocumentsRepository {
     return switch (ext) {
       'pdf' => DocumentType.pdf,
       'docx' => DocumentType.docx,
+      'pptx' => DocumentType.pptx,
       'jpg' || 'jpeg' || 'png' || 'webp' => DocumentType.image,
       'txt' => DocumentType.text,
       _ => null,

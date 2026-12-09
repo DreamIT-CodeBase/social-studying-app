@@ -76,6 +76,7 @@ Map<String, dynamic> _$$DocumentImplToJson(_$DocumentImpl instance) =>
 const _$DocumentTypeEnumMap = {
   DocumentType.pdf: 'pdf',
   DocumentType.docx: 'docx',
+  DocumentType.pptx: 'pptx',
   DocumentType.image: 'image',
   DocumentType.text: 'text',
 };

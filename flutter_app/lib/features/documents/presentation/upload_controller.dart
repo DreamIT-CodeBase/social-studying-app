@@ -243,6 +243,7 @@ Future<FileSelection?> _filePickerAdapter() async {
     allowedExtensions: const [
       'pdf',
       'docx',
+      'pptx',
       'jpg',
       'jpeg',
       'png',
@@ -280,6 +281,8 @@ String _contentTypeFor(String extension) => switch (extension.toLowerCase()) {
       'pdf' => 'application/pdf',
       'docx' =>
         'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'pptx' =>
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation',
       'jpg' || 'jpeg' => 'image/jpeg',
       'png' => 'image/png',
       'webp' => 'image/webp',
