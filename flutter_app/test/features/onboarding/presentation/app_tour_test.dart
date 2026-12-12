@@ -46,7 +46,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.text('Workspace Switcher'), findsOneWidget);
-      expect(find.text('1 of 7'), findsOneWidget);
+      expect(find.text('1 of 10'), findsOneWidget);
       expect(find.text('Skip'), findsOneWidget);
       expect(find.text('Next'), findsOneWidget);
     });
@@ -82,7 +82,7 @@ void main() {
       expect(completed, isTrue);
     });
 
-    testWidgets('tapping Next advances through all 7 steps to Got It',
+    testWidgets('tapping Next advances through all 10 steps to Got It',
         (tester) async {
       bool completed = false;
       await tester.pumpWidget(
@@ -99,45 +99,26 @@ void main() {
 
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Step 1: Workspace Switcher
-      expect(find.text('Workspace Switcher'), findsOneWidget);
-      expect(find.text('1 of 7'), findsOneWidget);
-
-      // Step 2: Manage Study Materials
-      await tester.tap(find.text('Next'));
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Manage Study Materials'), findsOneWidget);
-      expect(find.text('2 of 7'), findsOneWidget);
-
-      // Step 3: Question Formats
-      await tester.tap(find.text('Next'));
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Question Formats'), findsOneWidget);
-      expect(find.text('3 of 7'), findsOneWidget);
-
-      // Step 4: Weekly Progress & Mastery
-      await tester.tap(find.text('Next'));
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Weekly Progress & Mastery'), findsOneWidget);
-      expect(find.text('4 of 7'), findsOneWidget);
-
-      // Step 5: Recent Activity & Questions
-      await tester.tap(find.text('Next'));
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Recent Activity & Questions'), findsOneWidget);
-      expect(find.text('5 of 7'), findsOneWidget);
-
-      // Step 6: Study Sessions (lower nav Study tab)
-      await tester.tap(find.text('Next'));
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Study Sessions'), findsOneWidget);
-      expect(find.text('6 of 7'), findsOneWidget);
-
-      // Step 7: Active Recall Flashcards (lower nav Flashcards tab)
-      await tester.tap(find.text('Next'));
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Active Recall Flashcards'), findsOneWidget);
-      expect(find.text('7 of 7'), findsOneWidget);
+      const titles = [
+        'Workspace Switcher',
+        'Session Formats',
+        'Start Study Session',
+        'Manage Study Materials',
+        'Weekly Progress & Streaks',
+        'Recent Activity & History',
+        'Study Sessions Tab',
+        'Active Recall Flashcards',
+        'Progress & Mastery Analytics',
+        'Profile & Settings',
+      ];
+      for (var index = 0; index < titles.length; index++) {
+        expect(find.text(titles[index]), findsOneWidget);
+        expect(find.text('${index + 1} of ${titles.length}'), findsOneWidget);
+        if (index < titles.length - 1) {
+          await tester.tap(find.text('Next'));
+          await tester.pump(const Duration(milliseconds: 300));
+        }
+      }
       expect(find.text('Got It'), findsOneWidget);
 
       // Tap Got It -> completes and marks seen

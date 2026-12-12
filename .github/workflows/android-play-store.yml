@@ -1,12 +1,16 @@
 name: Deploy Android to Google Play Internal Testing
 
 on:
-  push:
-    branches:
-      - main
-      - master
-      - tarun/entra-auth
   workflow_dispatch:
+    inputs:
+      flavor:
+        description: Android app to release
+        required: true
+        type: choice
+        default: student
+        options:
+          - student
+          - admin
 
 concurrency:
   group: android-play-deploy
@@ -14,18 +18,8 @@ concurrency:
 
 jobs:
   build-and-deploy:
-    name: Build & Deploy ${{ matrix.flavor }}
+    name: Build & Deploy ${{ inputs.flavor }}
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - flavor: student
-            target: lib/main_student.dart
-            package_name: com.socialstudyapp.social_study_app
-          - flavor: admin
-            target: lib/main_admin.dart
-            package_name: com.socialstudyapp.social_study_app.admin
     defaults:
       run:
         working-directory: flutter_app
@@ -44,6 +38,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.44.6'
           channel: 'stable'
           cache: true
 
@@ -69,21 +64,23 @@ jobs:
           storeFile=play-upload-keystore.jks
           EOF
 
-      - name: Build signed App Bundle (${{ matrix.flavor }})
+      - name: Build signed App Bundle (${{ inputs.flavor }})
+        env:
+          APP_FLAVOR: ${{ inputs.flavor }}
         run: |
           build_number=$((10000 + GITHUB_RUN_NUMBER))
           flutter build appbundle \
             --release \
-            --flavor ${{ matrix.flavor }} \
-            --target ${{ matrix.target }} \
+            --flavor "$APP_FLAVOR" \
+            --target "lib/main_${APP_FLAVOR}.dart" \
             --build-number "$build_number" \
             --android-skip-build-dependency-validation
 
       - name: Upload AAB artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.flavor }}-bundle-${{ github.run_number }}
-          path: flutter_app/build/app/outputs/bundle/${{ matrix.flavor }}Release/*.aab
+          name: ${{ inputs.flavor }}-bundle-${{ github.run_number }}
+          path: flutter_app/build/app/outputs/bundle/${{ inputs.flavor }}Release/*.aab
           if-no-files-found: error
           retention-days: 14
 
@@ -91,7 +88,7 @@ jobs:
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT }}
-          packageName: ${{ matrix.package_name }}
-          releaseFiles: flutter_app/build/app/outputs/bundle/${{ matrix.flavor }}Release/*.aab
+          packageName: ${{ inputs.flavor == 'admin' && 'com.socialstudyapp.social_study_app.admin' || 'com.socialstudyapp.social_study_app' }}
+          releaseFiles: flutter_app/build/app/outputs/bundle/${{ inputs.flavor }}Release/*.aab
           track: internal
           status: completed

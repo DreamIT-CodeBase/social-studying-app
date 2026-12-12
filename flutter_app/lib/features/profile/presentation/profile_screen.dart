@@ -7,7 +7,25 @@ import 'package:social_study_app/core/theme/theme_manager.dart';
 import 'package:social_study_app/features/auth/presentation/auth_notifier.dart';
 import 'package:social_study_app/features/screen_time/widgets/accessibility_disclosure_dialog.dart';
 import 'package:social_study_app/shared/models/user.dart';
+import 'package:social_study_app/shared/services/app_feedback_service.dart';
 import 'package:social_study_app/shared/widgets/delete_account_dialog.dart';
+
+Future<void> _openProfileAction(
+  BuildContext context,
+  Future<bool> Function() action,
+  String errorMessage,
+) async {
+  try {
+    if (await action()) return;
+  } catch (_) {
+    // The platform can reject an intent when no compatible app is installed.
+  }
+  if (context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(errorMessage)),
+    );
+  }
+}
 
 // ─── Colours matching the reference exactly ───────────────────────────────
 const _kSkyTop = Color(0xFFB8EBF7); // pale sky blue
@@ -284,6 +302,38 @@ class ProfileScreen extends ConsumerWidget {
                           onTap: () =>
                               context.push(AppRoutes.studentScreenTimeSettings),
                         ),
+                        if (AppFeedbackService.hasPlayListing) ...[
+                          _MenuItem(
+                            icon: Icons.star_outline_rounded,
+                            label: 'Rate the app',
+                            onTap: () => _openProfileAction(
+                              context,
+                              AppFeedbackService.rateApp,
+                              'Could not open the Play Store listing.',
+                            ),
+                          ),
+                          _MenuItem(
+                            icon: Icons.share_outlined,
+                            label: 'Share the app',
+                            onTap: () => _openProfileAction(
+                              context,
+                              () async {
+                                await AppFeedbackService.shareApp();
+                                return true;
+                              },
+                              'Could not open sharing options.',
+                            ),
+                          ),
+                        ],
+                        _MenuItem(
+                          icon: Icons.feedback_outlined,
+                          label: 'Send feedback',
+                          onTap: () => _openProfileAction(
+                            context,
+                            AppFeedbackService.sendFeedback,
+                            'No email app is available to send feedback.',
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -523,6 +573,41 @@ class _CollegeProfileScreen extends ConsumerWidget {
                 title: 'Screen Time & Focus Controls',
                 subtitle: 'Manage apps, shields, and study conversion',
                 onTap: () => context.push(AppRoutes.studentScreenTimeSettings),
+              ),
+              if (AppFeedbackService.hasPlayListing) ...[
+                _CollegeSettingsTile(
+                  icon: Icons.star_outline_rounded,
+                  title: 'Rate the app',
+                  subtitle: 'Share your review on Google Play',
+                  onTap: () => _openProfileAction(
+                    context,
+                    AppFeedbackService.rateApp,
+                    'Could not open the Play Store listing.',
+                  ),
+                ),
+                _CollegeSettingsTile(
+                  icon: Icons.share_outlined,
+                  title: 'Share the app',
+                  subtitle: 'Invite someone to study with you',
+                  onTap: () => _openProfileAction(
+                    context,
+                    () async {
+                      await AppFeedbackService.shareApp();
+                      return true;
+                    },
+                    'Could not open sharing options.',
+                  ),
+                ),
+              ],
+              _CollegeSettingsTile(
+                icon: Icons.feedback_outlined,
+                title: 'Send feedback',
+                subtitle: 'Tell us what could work better',
+                onTap: () => _openProfileAction(
+                  context,
+                  AppFeedbackService.sendFeedback,
+                  'No email app is available to send feedback.',
+                ),
               ),
             ],
           ),

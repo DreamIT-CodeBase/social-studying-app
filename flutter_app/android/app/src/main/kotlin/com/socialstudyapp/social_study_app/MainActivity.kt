@@ -20,6 +20,7 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     private val SCREEN_TIME_CHANNEL = "com.socialstudyapp.app/screen_time"
+    private val SHARE_CHANNEL = "com.socialstudyapp.app/share"
     private var pendingNotificationResult: MethodChannel.Result? = null
     private lateinit var googleSignInHelper: LegacyGoogleSignInHelper
     private var screenTimeChannel: MethodChannel? = null
@@ -35,6 +36,29 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SHARE_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                if (call.method != "shareText") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                val text = call.argument<String>("text")
+                if (text.isNullOrBlank()) {
+                    result.error("INVALID_ARGS", "Share text is required", null)
+                    return@setMethodCallHandler
+                }
+                try {
+                    val intent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, text)
+                    }
+                    startActivity(Intent.createChooser(intent, "Share Social Studying AI"))
+                    result.success(null)
+                } catch (error: Exception) {
+                    result.error("SHARE_FAILED", error.message, null)
+                }
+            }
 
         googleSignInHelper = LegacyGoogleSignInHelper(
             activity = this,
