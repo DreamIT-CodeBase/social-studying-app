@@ -567,7 +567,10 @@ class _CardViewState extends ConsumerState<_CardView>
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 child: GestureDetector(
-                  onTap: widget.phase == _Phase.front ? _onCardTap : null,
+                  onTap: (widget.phase == _Phase.front ||
+                          widget.phase == _Phase.revealed)
+                      ? _onCardTap
+                      : null,
                   onHorizontalDragUpdate: (details) {
                     if (widget.phase != _Phase.revealed || _committingSwipe)
                       return;
@@ -696,14 +699,19 @@ class FlipCard extends StatefulWidget {
 class FlipCardState extends State<FlipCard>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
+  late final Animation<double> _curved;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 420),
+      duration: const Duration(milliseconds: 520),
       value: widget.showBack ? 1 : 0,
+    );
+    _curved = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeInOutCubic,
     );
   }
 
@@ -724,14 +732,16 @@ class FlipCardState extends State<FlipCard>
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: _controller,
+      animation: _curved,
       builder: (context, _) {
-        final angle = _controller.value * math.pi;
-        final isFront = _controller.value < 0.5;
+        final angle = _curved.value * math.pi;
+        final isFront = _curved.value < 0.5;
+        final depthScale = 1.0 - (0.06 * math.sin(angle));
         return Transform(
           alignment: Alignment.center,
           transform: Matrix4.identity()
-            ..setEntry(3, 2, 0.001) // perspective
+            ..setEntry(3, 2, 0.0018) // crisp 3D perspective on Android & iOS
+            ..scale(depthScale, depthScale, 1.0)
             ..rotateY(angle),
           child: isFront
               ? widget.front
@@ -1031,9 +1041,12 @@ class FlashcardFace extends StatelessWidget {
                                   color: _kGreen,
                                   isCheck: true,
                                 ),
-                                const SizedBox(height: 20),
-                                // Answer — key words in green
-                                _RichAnswerText(text: card.back),
+                                const SizedBox(height: 16),
+                                // Answer wrapped in animated glowing waves
+                                _AnswerWaveAura(
+                                  color: _kGreen,
+                                  child: _RichAnswerText(text: card.back),
+                                ),
                                 // Explanation
                                 if (card.explanation.isNotEmpty) ...[
                                   const SizedBox(height: 16),
@@ -1318,6 +1331,126 @@ class _HexPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_HexPainter old) => old.color != color;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// _AnswerWaveAura — animated concentric waves around the flashcard answer
+// ─────────────────────────────────────────────────────────────────────────────
+
+class _AnswerWaveAura extends StatefulWidget {
+  const _AnswerWaveAura({required this.color, required this.child});
+
+  final Color color;
+  final Widget child;
+
+  @override
+  State<_AnswerWaveAura> createState() => _AnswerWaveAuraState();
+}
+
+class _AnswerWaveAuraState extends State<_AnswerWaveAura>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _waveController;
+
+  @override
+  void initState() {
+    super.initState();
+    _waveController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2800),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _waveController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _waveController,
+      builder: (context, child) {
+        return CustomPaint(
+          painter: _AnswerWavePainter(
+            progress: _waveController.value,
+            color: widget.color,
+          ),
+          child: Container(
+            margin: const EdgeInsets.all(14),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            decoration: BoxDecoration(
+              color: widget.color.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: widget.color.withValues(alpha: 0.35),
+                width: 1.2,
+              ),
+            ),
+            child: child,
+          ),
+        );
+      },
+      child: widget.child,
+    );
+  }
+}
+
+class _AnswerWavePainter extends CustomPainter {
+  const _AnswerWavePainter({required this.progress, required this.color});
+
+  final double progress;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final phase = progress * 2 * math.pi;
+    final baseRect = Rect.fromLTWH(14, 14, size.width - 28, size.height - 28);
+    if (baseRect.width <= 0 || baseRect.height <= 0) return;
+
+    for (var ring = 0; ring < 3; ring++) {
+      final ringPhase = (progress + ring / 3.0) % 1.0;
+      final expand = 4.0 + ringPhase * 12.0;
+      final alpha = (1.0 - ringPhase) * 0.42;
+      final rect = baseRect.inflate(expand);
+      final cx = rect.center.dx;
+      final cy = rect.center.dy;
+      final rx = rect.width / 2;
+      final ry = rect.height / 2;
+
+      final path = Path();
+      const steps = 64;
+      for (var i = 0; i <= steps; i++) {
+        final t = (i / steps) * 2 * math.pi;
+        final wave = math.sin(t * 6 + phase + ring * 1.4) * (1.8 + ring * 0.5);
+        // Superellipse-like rounded rectangle contour with sine wave ripple
+        final cosT = math.cos(t);
+        final sinT = math.sin(t);
+        final px = cx +
+            (rx + wave) * (cosT.sign * math.pow(cosT.abs(), 0.45).toDouble());
+        final py = cy +
+            (ry + wave) * (sinT.sign * math.pow(sinT.abs(), 0.45).toDouble());
+        if (i == 0) {
+          path.moveTo(px, py);
+        } else {
+          path.lineTo(px, py);
+        }
+      }
+      path.close();
+
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = color.withValues(alpha: alpha)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.8 - ring * 0.3,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_AnswerWavePainter old) =>
+      old.progress != progress || old.color != color;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
